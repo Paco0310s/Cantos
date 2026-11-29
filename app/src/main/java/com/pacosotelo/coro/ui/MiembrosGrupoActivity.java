@@ -30,6 +30,7 @@ import com.pacosotelo.coro.modelos.Grupo;
 import com.pacosotelo.coro.modelos.Usuario;
 import com.pacosotelo.coro.tools.AdaptadorMiembros;
 import com.pacosotelo.coro.tools.Constantes;
+import com.pacosotelo.coro.tools.EdgeToEdgeHelper;
 import com.pacosotelo.coro.tools.Transiciones;
 
 import java.util.ArrayList;
@@ -53,7 +54,9 @@ public class MiembrosGrupoActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enableForDarkToolbar(this);
         setContentView(R.layout.activity_miembros_grupo);
+        EdgeToEdgeHelper.applyToolbarInsets(this, R.id.appBarLayout, false);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

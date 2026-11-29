@@ -12,6 +12,7 @@ import android.widget.Toast;
 import com.pacosotelo.coro.R;
 import com.pacosotelo.coro.databinding.ActivityRegistrarseBinding;
 import com.pacosotelo.coro.modelos.Usuario;
+import com.pacosotelo.coro.tools.EdgeToEdgeHelper;
 import com.pacosotelo.coro.tools.Transiciones;
 import com.pacosotelo.coro.viewmodel.AuthViewModel;
 
@@ -24,8 +25,10 @@ public class RegistrarseActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enableAuto(this);
         binding = ActivityRegistrarseBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        EdgeToEdgeHelper.applyRootInsets(this, true);
 
         authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 

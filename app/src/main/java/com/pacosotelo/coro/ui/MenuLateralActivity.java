@@ -45,6 +45,7 @@ import com.pacosotelo.coro.R;
 import com.pacosotelo.coro.databinding.ActivityMenuLateralBinding;
 import com.pacosotelo.coro.modelos.Usuario;
 import com.pacosotelo.coro.tools.Constantes;
+import com.pacosotelo.coro.tools.EdgeToEdgeHelper;
 import com.pacosotelo.coro.tools.MenuHelper;
 import com.squareup.picasso.Picasso;
 import java.io.ByteArrayOutputStream;
@@ -65,7 +66,7 @@ public class MenuLateralActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // EdgeToEdge.enable(this); // Uncomment when androidx.edge:edge is available
+        EdgeToEdgeHelper.enableForDarkBars(this);
 
         ActivityMenuLateralBinding binding = ActivityMenuLateralBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -74,6 +75,12 @@ public class MenuLateralActivity extends AppCompatActivity {
 
         DrawerLayout drawer = binding.drawerLayout;
         navigationView = binding.navView;
+        EdgeToEdgeHelper.applyDrawerInsets(
+                drawer,
+                findViewById(R.id.appBarLayout),
+                findViewById(R.id.content_menu_lateral),
+                navigationView
+        );
         // Passing each menu ID as a set of Ids because each
         // menu should be considered as top level destinations.
         mAppBarConfiguration = new AppBarConfiguration.Builder(

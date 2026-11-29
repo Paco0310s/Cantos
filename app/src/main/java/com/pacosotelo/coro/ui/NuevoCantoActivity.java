@@ -42,6 +42,7 @@ import com.google.firebase.database.ValueEventListener;
 import com.pacosotelo.coro.R;
 import com.pacosotelo.coro.modelos.Canto;
 import com.pacosotelo.coro.tools.Constantes;
+import com.pacosotelo.coro.tools.EdgeToEdgeHelper;
 
 import java.time.LocalDateTime;
 import java.util.regex.Matcher;
@@ -75,8 +76,9 @@ public class NuevoCantoActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // EdgeToEdge.enable(this); // Uncomment when androidx.edge:edge is available
+        EdgeToEdgeHelper.enableForDarkToolbar(this);
         setContentView(R.layout.activity_nuevocanto);
+        EdgeToEdgeHelper.applyToolbarInsets(this, R.id.appBarLayout, true);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

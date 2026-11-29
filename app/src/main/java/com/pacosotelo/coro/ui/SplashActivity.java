@@ -18,6 +18,7 @@ import com.pacosotelo.coro.modelos.Usuario;
 import com.pacosotelo.coro.tools.Constantes;
 
 import com.pacosotelo.coro.databinding.ActivitySplashBinding;
+import com.pacosotelo.coro.tools.EdgeToEdgeHelper;
 import com.pacosotelo.coro.tools.Transiciones;
 
 import androidx.lifecycle.ViewModelProvider;
@@ -34,8 +35,10 @@ public class SplashActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enableAuto(this);
         binding = ActivitySplashBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        EdgeToEdgeHelper.applyRootInsets(this, false);
 
         // Firebase Analytics y Crashlytics para poder observar informacion de la app posteriormente
         FirebaseAnalytics.getInstance(this);

@@ -40,6 +40,7 @@ import com.pacosotelo.coro.R;
 import com.pacosotelo.coro.modelos.Canto;
 import com.pacosotelo.coro.modelos.Esquema;
 import com.pacosotelo.coro.tools.Constantes;
+import com.pacosotelo.coro.tools.EdgeToEdgeHelper;
 import com.pacosotelo.coro.tools.Transiciones;
 import androidx.lifecycle.ViewModelProvider;
 import com.pacosotelo.coro.viewmodel.CantosViewModel;
@@ -71,8 +72,9 @@ public class ModificarEsquemaActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // EdgeToEdge.enable(this); // Uncomment when androidx.edge:edge is available
+        EdgeToEdgeHelper.enableForDarkToolbar(this);
         setContentView(R.layout.activity_nuevo_esquema);
+        EdgeToEdgeHelper.applyToolbarInsets(this, R.id.appBarLayout, true);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

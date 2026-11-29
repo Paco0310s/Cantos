@@ -32,6 +32,7 @@ import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.pacosotelo.coro.R;
 import com.pacosotelo.coro.modelos.Usuario;
+import com.pacosotelo.coro.tools.EdgeToEdgeHelper;
 import com.pacosotelo.coro.tools.Transiciones;
 import com.pacosotelo.coro.viewmodel.AuthViewModel;
 
@@ -53,8 +54,10 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enableAuto(this);
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        EdgeToEdgeHelper.applyRootInsets(this, true);
 
         // Creamos nuestro GoogleSignInOptions para poder obtener el cliente
         GoogleSignInOptions gso = new GoogleSignInOptions.Builder(

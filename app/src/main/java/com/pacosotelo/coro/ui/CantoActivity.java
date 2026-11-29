@@ -16,14 +16,17 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.style.ClickableSpan;
 import android.util.Log;
+import android.view.GestureDetector;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -53,6 +56,7 @@ import com.pacosotelo.coro.viewmodel.CantosViewModel;
 import com.pacosotelo.coro.R;
 import com.pacosotelo.coro.modelos.Esquema;
 import com.pacosotelo.coro.tools.Constantes;
+import com.pacosotelo.coro.tools.EdgeToEdgeHelper;
 import com.pacosotelo.coro.tools.Transiciones;
 import com.pacosotelo.coro.tools.TemplatePDF;
 import com.pacosotelo.coro.modelos.Canto;
@@ -64,11 +68,17 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class CantoActivity extends AppCompatActivity {
     private EditText eLetra;
     private TextView tvCantoNombre, tvCantoAutor, tvCantoTono, tvCantoMomentos, tvCantoTiempos;
+    private ScrollView scrollCanto;
+    private View cardCanto;
+    private View appBarView;
     private String letra;
     private final int tamLetra = 16;
     private int ValorTexto = 0;
     private float currentTextSize = 0f;
     private ScaleGestureDetector scaleGestureDetector;
+    private GestureDetector swipeGestureDetector;
+    private boolean wasMultiTouch = false;
+    private boolean touchStartedInContent = false;
     private final float MIN_TEXT_SIZE = 10f;
     private final float MAX_TEXT_SIZE = 72f;
     private boolean isScaling = false;
@@ -89,8 +99,9 @@ public class CantoActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // EdgeToEdge.enable(this); // Uncomment when androidx.edge:edge is available
+        EdgeToEdgeHelper.enableForDarkToolbar(this);
         setContentView(R.layout.activity_canto);
+        EdgeToEdgeHelper.applyToolbarInsets(this, R.id.appBarLayout, true);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -109,6 +120,9 @@ public class CantoActivity extends AppCompatActivity {
         tvCantoTono = findViewById(R.id.tvCantoTono);
         tvCantoMomentos = findViewById(R.id.tvCantoMomentos);
         tvCantoTiempos = findViewById(R.id.tvCantoTiempos);
+        scrollCanto = findViewById(R.id.scrollCanto);
+        cardCanto = findViewById(R.id.cardCanto);
+        appBarView = findViewById(R.id.app_bar);
 
         // Initialize pinch-to-zoom detector and touch handling for the lyric EditText
         scaleGestureDetector = new ScaleGestureDetector(this, new ScaleListener());
@@ -211,22 +225,95 @@ public class CantoActivity extends AppCompatActivity {
 
             indice.set(this.getIntent().getIntExtra("indice", 0));
 
+            swipeGestureDetector = new GestureDetector(this, new SwipeGestureListener());
+
             verificar(indice.get());
 
-            bAtras.setOnClickListener(view -> {
-                indice.getAndDecrement();
+            bAtras.setOnClickListener(view -> irAlCantoAnterior());
 
-                verificar(indice.get());
-            });
-
-            bSiguiente.setOnClickListener(view -> {
-                indice.getAndIncrement();
-
-                verificar(indice.get());
-            });
+            bSiguiente.setOnClickListener(view -> irAlSiguienteCanto());
         } else {
             inicializarFirebase();
         }
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (bandera && swipeGestureDetector != null && listaCantos != null && listaCantos.size() > 1) {
+            if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                wasMultiTouch = false;
+                touchStartedInContent = (appBarView == null || ev.getY() >= appBarView.getBottom());
+            }
+            if (ev.getPointerCount() > 1 || isScaling) {
+                wasMultiTouch = true;
+            }
+            if (touchStartedInContent && !wasMultiTouch) {
+                boolean swipeHandled = swipeGestureDetector.onTouchEvent(ev);
+                if (swipeHandled && ev.getActionMasked() == MotionEvent.ACTION_UP) {
+                    MotionEvent cancelEvent = MotionEvent.obtain(ev);
+                    cancelEvent.setAction(MotionEvent.ACTION_CANCEL);
+                    super.dispatchTouchEvent(cancelEvent);
+                    cancelEvent.recycle();
+                    return true;
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    private void irAlCantoAnterior() {
+        if (listaCantos == null || indice == null || indice.get() <= 0) {
+            animarReboteBorde(1);
+            return;
+        }
+        indice.getAndDecrement();
+        verificar(indice.get());
+        if (scrollCanto != null) {
+            scrollCanto.scrollTo(0, 0);
+        }
+        animarCambioCanto(-1);
+    }
+
+    private void irAlSiguienteCanto() {
+        if (listaCantos == null || indice == null || indice.get() >= listaCantos.size() - 1) {
+            animarReboteBorde(-1);
+            return;
+        }
+        indice.getAndIncrement();
+        verificar(indice.get());
+        if (scrollCanto != null) {
+            scrollCanto.scrollTo(0, 0);
+        }
+        animarCambioCanto(1);
+    }
+
+    private void animarCambioCanto(int direccion) {
+        if (cardCanto == null) return;
+        float density = getResources().getDisplayMetrics().density;
+        cardCanto.animate().cancel();
+        cardCanto.setTranslationX(direccion * 60f * density);
+        cardCanto.setAlpha(0.25f);
+        cardCanto.animate()
+                .translationX(0f)
+                .alpha(1f)
+                .setDuration(180L)
+                .setInterpolator(new DecelerateInterpolator())
+                .start();
+    }
+
+    private void animarReboteBorde(int direccion) {
+        if (cardCanto == null) return;
+        float density = getResources().getDisplayMetrics().density;
+        cardCanto.animate().cancel();
+        cardCanto.animate()
+                .translationX(direccion * 14f * density)
+                .setDuration(80L)
+                .withEndAction(() -> cardCanto.animate()
+                        .translationX(0f)
+                        .setDuration(120L)
+                        .setInterpolator(new DecelerateInterpolator())
+                        .start())
+                .start();
     }
 
     private void verificar(int indice) {
@@ -766,6 +853,36 @@ public class CantoActivity extends AppCompatActivity {
             eLetra.setTextSize(ValorTexto);
 
             return true;
+        }
+    }
+
+    /**
+     * Detector de deslizamiento horizontal para navegar entre cantos dentro de un esquema.
+     */
+    private class SwipeGestureListener extends GestureDetector.SimpleOnGestureListener {
+        @Override
+        public boolean onFling(MotionEvent e1, @NonNull MotionEvent e2, float velocityX, float velocityY) {
+            if (e1 == null || isScaling || wasMultiTouch) {
+                return false;
+            }
+            float density = getResources().getDisplayMetrics().density;
+            float minDistance = 80f * density;
+            float minVelocity = 120f * density;
+
+            float diffX = e2.getX() - e1.getX();
+            float diffY = e2.getY() - e1.getY();
+
+            if (Math.abs(diffX) > Math.abs(diffY) * 1.5f
+                    && Math.abs(diffX) > minDistance
+                    && Math.abs(velocityX) > minVelocity) {
+                if (diffX < 0) {
+                    irAlSiguienteCanto();
+                } else {
+                    irAlCantoAnterior();
+                }
+                return true;
+            }
+            return false;
         }
     }
 }

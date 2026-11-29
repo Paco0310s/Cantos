@@ -18,6 +18,7 @@ import android.widget.Toast;
 
 import com.github.barteksc.pdfviewer.PDFView;
 import com.pacosotelo.coro.R;
+import com.pacosotelo.coro.tools.EdgeToEdgeHelper;
 import com.pacosotelo.coro.tools.Transiciones;
 
 import java.io.File;
@@ -31,7 +32,9 @@ public class ViewPDFActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enableForDarkToolbar(this);
         setContentView(R.layout.activity_viewpdf);
+        EdgeToEdgeHelper.applyToolbarInsets(this, R.id.appBarLayout, false);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

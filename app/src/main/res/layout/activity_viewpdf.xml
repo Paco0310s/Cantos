@@ -8,14 +8,17 @@
     tools:context=".ui.ViewPDFActivity">
 
     <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/teal_500"
         android:theme="@style/Theme.CantosCoro.AppBarOverlay">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
+            android:background="@color/teal_500"
             app:popupTheme="@style/Theme.CantosCoro.PopupOverlay" />
 
     </com.google.android.material.appbar.AppBarLayout>
