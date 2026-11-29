@@ -5,7 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/screen_bg_color"
-    android:fitsSystemWindows="true"
     tools:context=".ui.SplashActivity">
 
     <LinearLayout
@@ -45,7 +44,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="v6.5.0 Armonía"
+            android:text="v6.5.1 Armonía"
             android:textAlignment="center"
             android:textColor="@color/text_secondary_color"
             android:textSize="12sp"

@@ -134,28 +134,17 @@ public class EsquemasViewModel extends ViewModel {
 
     public void saveEsquema(Esquema esquema) {
         isLoading.setValue(true);
-        esquemasRepository.saveEsquema(esquema).addOnCompleteListener(task -> {
-            isLoading.setValue(false);
-            if (task.isSuccessful()) {
-                saveSuccess.setValue(true);
-            } else {
-                saveSuccess.setValue(false);
-                errorMessage.setValue("Error al guardar el esquema: " + (task.getException() != null ? task.getException().getMessage() : "Desconocido"));
-            }
-        });
+        esquemasRepository.saveEsquema(esquema);
+        // Operación optimista (offline-first) para que la UI no se quede bloqueada sin internet
+        isLoading.setValue(false);
+        saveSuccess.setValue(true);
     }
 
     public void deleteEsquema(String esquemaId) {
         isLoading.setValue(true);
-        esquemasRepository.deleteEsquema(esquemaId).addOnCompleteListener(task -> {
-            isLoading.setValue(false);
-            if (task.isSuccessful()) {
-                deleteSuccess.setValue(true);
-            } else {
-                deleteSuccess.setValue(false);
-                errorMessage.setValue("Error al eliminar el esquema");
-            }
-        });
+        esquemasRepository.deleteEsquema(esquemaId);
+        isLoading.setValue(false);
+        deleteSuccess.setValue(true);
     }
 
     private void sortEsquemas(List<Esquema> lista) {

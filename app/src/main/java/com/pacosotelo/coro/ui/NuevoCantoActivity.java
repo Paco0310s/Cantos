@@ -520,31 +520,24 @@ public class NuevoCantoActivity extends AppCompatActivity {
                 canto_mod.setModificado_por(currentUser.getUid());
                 canto_mod.setFecha_creacion(fechaActual.toString());
 
-                dr.child(canto_mod.getId()).setValue(canto_mod)
-                        .addOnSuccessListener(aVoid -> {
-                            Log.d("FIREBASE_TRACE", "=====================> DATOS GUARDADOS CON ÉXITO: Canto (" + canto_mod.getId() + ")");
-                            Toast.makeText(this, "Canto agregado", Toast.LENGTH_SHORT).show();
-                            
-                            etNombre.setText("");
-                            etLetra.setText("");
+                dr.child(canto_mod.getId()).setValue(canto_mod);
+                Log.d("FIREBASE_TRACE", "=====================> DATOS GUARDADOS CON ÉXITO: Canto (" + canto_mod.getId() + ")");
+                Toast.makeText(this, "Canto agregado", Toast.LENGTH_SHORT).show();
 
-                            // Limpiar las listas de momentos y tiempos
-                            momentosSeleccionados.clear();
-                            tiemposSeleccionados.clear();
+                etNombre.setText("");
+                etLetra.setText("");
 
-                            // Limpiar las selecciones de los checkboxes
-                            for (int i = 0; i < checkedItemsMomentos.length; i++) {
-                                checkedItemsMomentos[i] = false;
-                            }
-                            for (int i = 0; i < checkedItemsTiempos.length; i++) {
-                                checkedItemsTiempos[i] = false;
-                            }
-                        })
-                        .addOnFailureListener(e -> {
-                            Log.e("FIREBASE_TRACE", "=====================> ERROR GUARDANDO DATOS: Canto (" + canto_mod.getId() + ")", e);
-                            Toast.makeText(this, "Error al guardar: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                        });
+                // Limpiar las listas de momentos y tiempos
+                momentosSeleccionados.clear();
+                tiemposSeleccionados.clear();
 
+                // Limpiar las selecciones de los checkboxes
+                for (int i = 0; i < checkedItemsMomentos.length; i++) {
+                    checkedItemsMomentos[i] = false;
+                }
+                for (int i = 0; i < checkedItemsTiempos.length; i++) {
+                    checkedItemsTiempos[i] = false;
+                }
                 break;
             case 1:
                 canto_mod.setId(canto.getId());
@@ -553,19 +546,12 @@ public class NuevoCantoActivity extends AppCompatActivity {
                 canto_mod.setModificado_por(currentUser.getUid());
                 canto_mod.setFecha_modificacion(fechaActual.toString());
 
-                dr.child(canto_mod.getId()).setValue(canto_mod)
-                        .addOnSuccessListener(aVoid -> {
-                            Log.d("FIREBASE_TRACE", "=====================> DATOS ACTUALIZADOS CON ÉXITO: Canto (" + canto_mod.getId() + ")");
-                            Toast.makeText(this, "Canto modificado", Toast.LENGTH_SHORT).show();
+                dr.child(canto_mod.getId()).setValue(canto_mod);
+                Log.d("FIREBASE_TRACE", "=====================> DATOS ACTUALIZADOS CON ÉXITO: Canto (" + canto_mod.getId() + ")");
+                Toast.makeText(this, "Canto modificado", Toast.LENGTH_SHORT).show();
 
-                            canto = canto_mod;
-
-                            verCanto();
-                        })
-                        .addOnFailureListener(e -> {
-                            Log.e("FIREBASE_TRACE", "=====================> ERROR ACTUALIZANDO DATOS: Canto (" + canto_mod.getId() + ")", e);
-                            Toast.makeText(this, "Error al actualizar: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                        });
+                canto = canto_mod;
+                verCanto();
                 break;
         }
     }

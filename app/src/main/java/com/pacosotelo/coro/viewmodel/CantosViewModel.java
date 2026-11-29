@@ -206,15 +206,10 @@ public class CantosViewModel extends ViewModel {
 
     public void deleteCanto(String cantoId) {
         isLoading.setValue(true);
-        cantosRepository.deleteCanto(cantoId).addOnCompleteListener(task -> {
-            isLoading.setValue(false);
-            if (task.isSuccessful()) {
-                deleteSuccess.setValue(true);
-            } else {
-                deleteSuccess.setValue(false);
-                errorMessage.setValue("Error al eliminar el canto");
-            }
-        });
+        cantosRepository.deleteCanto(cantoId);
+        // Operación optimista (offline-first)
+        isLoading.setValue(false);
+        deleteSuccess.setValue(true);
     }
 
     private void sortCantos(List<Canto> lista) {

@@ -162,14 +162,11 @@ public class ModCantoEsquemaActivity extends AppCompatActivity {
 
             FirebaseDatabase.getInstance().getReference("cantos")
                     .child(canto.getId())
-                    .setValue(canto)
-                    .addOnSuccessListener(aVoid -> {
-                        Toast.makeText(this, "Canto modificado globalmente", Toast.LENGTH_SHORT).show();
-                        regresar();
-                    })
-                    .addOnFailureListener(e -> {
-                        Toast.makeText(this, "Error al modificar el canto: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                    });
+                    .setValue(canto);
+            
+            // Offline-first
+            Toast.makeText(this, "Canto modificado", Toast.LENGTH_SHORT).show();
+            regresar();
         }
     }
 
